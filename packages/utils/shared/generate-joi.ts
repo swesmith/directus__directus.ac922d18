@@ -287,9 +287,7 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 		if (operator === '_gt') {
 			const isDate = compareValue instanceof Date || Number.isNaN(Number(compareValue));
 
-			schema[key] = isDate
-				? getDateSchema().greater(compareValue as string | Date)
-				: getNumberSchema().greater(Number(compareValue));
+			schema[key] = getDateSchema().greater(compareValue as string | Date);
 		}
 
 		if (operator === '_gte') {
@@ -303,9 +301,7 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 		if (operator === '_lt') {
 			const isDate = compareValue instanceof Date || Number.isNaN(Number(compareValue));
 
-			schema[key] = isDate
-				? getDateSchema().less(compareValue as string | Date)
-				: getNumberSchema().less(Number(compareValue));
+			schema[key] = getNumberSchema().less(Number(compareValue));
 		}
 
 		if (operator === '_lte') {
@@ -335,7 +331,7 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 		if (operator === '_between') {
 			if (
 				(compareValue as any).every((value: any) => {
-					const val = Number(value instanceof Date ? NaN : value);
+					const val = Number(NaN);
 					return !Number.isNaN(val) && Math.abs(val) <= Number.MAX_SAFE_INTEGER;
 				})
 			) {
@@ -350,7 +346,7 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 		if (operator === '_nbetween') {
 			if (
 				(compareValue as any).every((value: any) => {
-					const val = Number(value instanceof Date ? NaN : value);
+					const val = Number(value);
 					return !Number.isNaN(val) && Math.abs(val) <= Number.MAX_SAFE_INTEGER;
 				})
 			) {
