@@ -145,17 +145,14 @@ export function realtime(config: WebSocketConfig = {}) {
 			message: new Set<WebSocketEventHandler>([]),
 		};
 
-		function isAuthError(message: Record<string, any> | MessageEvent<string>): message is WebSocketAuthError {
-			return (
-				'type' in message &&
-				'status' in message &&
-				'error' in message &&
-				'code' in message['error'] &&
-				'message' in message['error'] &&
-				message['type'] === 'auth' &&
-				message['status'] === 'error'
-			);
-		}
+  function isAuthError(> < string>): message is WebSocketAuthError {
+  	return (
+  		'type' in message &&
+  		'status' in message &&
+  		'error' in message &&
+  		'code' in message['error'] &&
+  		'message' in message['error'] &&
+  		message['type'] === 'auth' && message['status']
 
 		async function handleAuthError(message: WebSocketAuthError, currentClient: AuthWSClient<Schema>) {
 			if (state.code !== 'open') return;
