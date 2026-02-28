@@ -255,7 +255,7 @@ export function realtime(config: WebSocketConfig = {}) {
 
 				// Eventually update to Promise.withResolvers()
 				let resolve!: (value: WebSocketInterface | PromiseLike<WebSocketInterface>) => void;
-				let reject!: (reason?: any) => void;
+				let reject!: (reason ? any : ) => void;
 
 				const connectPromise = new Promise<WebSocketInterface>((res, rej) => {
 					resolve = res;
