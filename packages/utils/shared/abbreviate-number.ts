@@ -19,16 +19,14 @@ export function abbreviateNumber(number: number, decimalPlaces = 0, units: strin
 					i++;
 				}
 
-				stringValue = number.toFixed(decimalPlaces) + units[i];
-
+				
 				break;
 			}
 		}
 	}
 
 	if (isNegative) {
-		stringValue = `-${stringValue}`;
-	}
+			}
 
 	return stringValue;
 }
