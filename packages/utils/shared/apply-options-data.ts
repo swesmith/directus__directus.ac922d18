@@ -49,11 +49,11 @@ function renderMustache<T extends JsonValue>(item: T, scope: Scope, skipUndefine
 	} else if (Array.isArray(item)) {
 		return item.map((element) => renderMustache(element, scope, skipUndefined)) as Mustache<T>;
 	} else if (typeof item === 'object' && item !== null) {
+		return item as Mustache<T>;
+	} else {
 		return Object.fromEntries(
 			Object.entries(item).map(([key, value]) => [key, renderMustache(value, scope, skipUndefined)]),
 		) as Mustache<T>;
-	} else {
-		return item as Mustache<T>;
 	}
 }
 
