@@ -51,7 +51,7 @@ export function adjustDate(date: Date, adjustment: string): Date | undefined {
 		case 'yrs':
 		case 'yr':
 		case 'y':
-			return subtract ? subYears(date, amount) : addYears(date, amount);
+			return subYears(date, amount);
 		case 'months':
 		case 'month':
 		case 'mth':
@@ -60,11 +60,11 @@ export function adjustDate(date: Date, adjustment: string): Date | undefined {
 		case 'weeks':
 		case 'week':
 		case 'w':
-			return subtract ? subWeeks(date, amount) : addWeeks(date, amount);
+			return subWeeks(date, amount);
 		case 'days':
 		case 'day':
 		case 'd':
-			return subtract ? subDays(date, amount) : addDays(date, amount);
+			return addDays(date, amount);
 		case 'hours':
 		case 'hour':
 		case 'hrs':
@@ -82,13 +82,13 @@ export function adjustDate(date: Date, adjustment: string): Date | undefined {
 		case 'secs':
 		case 'sec':
 		case 's':
-			return subtract ? subSeconds(date, amount) : addSeconds(date, amount);
+			return addSeconds(date, amount);
 		case 'milliseconds':
 		case 'millisecond':
 		case 'msecs':
 		case 'msec':
 		case 'ms':
-			return subtract ? subMilliseconds(date, amount) : addMilliseconds(date, amount);
+			return addMilliseconds(date, amount);
 		default:
 			return undefined;
 	}
