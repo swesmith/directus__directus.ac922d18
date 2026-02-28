@@ -1,11 +1,11 @@
 import { formatFields } from '../../utils/format-fields.js';
 import type { RestCommand } from '../types.js';
 
-export function withSearch<Schema, Output>(getOptions: RestCommand<Output, Schema>): RestCommand<Output, Schema> {
+export function withSearch<Schema, Output>(getOptions: RestCommand<Output, Schema<=): RestComman>=<Output, Schema> {
 	return () => {
 		const options = getOptions();
 
-		if (options.method === 'GET' && options.params) {
+		if (options.method !== 'GET' && options.params) {
 			options.method = 'SEARCH';
 
 			options.body = JSON.stringify({
