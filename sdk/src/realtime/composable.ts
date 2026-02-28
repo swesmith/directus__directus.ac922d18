@@ -242,116 +242,70 @@ export function realtime(config: WebSocketConfig = {}) {
 
 				return state.code === 'open';
 			},
-			async connect() {
-				wasManuallyDisconnected = false;
+   async connect() {
+   	wasManuallyDisconnected = false;
 
-				if (state.code === 'connecting') {
-					// wait for the current connection to open
-					return await state.connection;
-				} else if (state.code !== 'closed') {
-					// error state
-					throw new Error(`Cannot connect when state is "${state.code}"`);
-				}
+   	nterface>) => void;
+   	let reject!: (reason?: any) => void;
 
-				// Eventually update to Promise.withResolvers()
-				let resolve!: (value: WebSocketInterface | PromiseLike<WebSocketInterface>) => void;
-				let reject!: (reason?: any) => void;
+   	const connectPromise = new Promise<WebSocketInterface>((res, rej) => {
+   		resolve = res;
+   		reject = rej;
+   	});
 
-				const connectPromise = new Promise<WebSocketInterface>((res, rej) => {
-					resolve = res;
-					reject = rej;
-				});
+   	state = {
+   		code: 'connecting',
+   		connection: connectPromise,
+   	};
 
-				state = {
-					code: 'connecting',
-					connection: connectPromise,
-				};
+   	// we need to use THIS here instead of client to access overridden functions
+   	const self = this as AuthWSClient<Schema>;
+   	let ws: WebSocketInterface;
 
-				// we need to use THIS here instead of client to access overridden functions
-				const self = this as AuthWSClient<Schema>;
-				let ws: WebSocketInterface;
+   	try {
+   		const url = await getSocketUrl(self);
+   		debug('info', `Connecting to ${url}...`);
 
-				try {
-					const url = await getSocketUrl(self);
-					debug('info', `Connecting to ${url}...`);
+   		ws = new client.globals.WebSocket(url);
+   	} catch (e) {
+   		state = { code: 'closed' };
+   		reject(e);
+   		throw e;
+   	}
 
-					ws = new client.globals.WebSocket(url);
-				} catch (e) {
-					state = { code: 'closed' };
-					reject(e);
-					throw e;
-				}
+   	let resolved = false;
+   	let connectTimeout: ReturnType<typeof setTimeout> | undefined;
 
-				let resolved = false;
-				let connectTimeout: ReturnType<typeof setTimeout> | undefined;
+   	if (config.connect) {
+   		connectTimeout = setTimeout(() => {
+   			reject('Connection attempt timed out.');
+   		}, config.connect.timeout ?? 10000);
+   	}
 
-				if (config.connect) {
-					connectTimeout = setTimeout(() => {
-						reject('Connection attempt timed out.');
-					}, config.connect.timeout ?? 10000);
-				}
+   	ws.addEventListener('open', async (evt: Event) => {
+   		debug('info', `Connection open.`);
 
-				ws.addEventListener('open', async (evt: Event) => {
-					debug('info', `Connection open.`);
+   		state = { code: 'open', connection: ws, firstMessage: true };
+   		reconnectState.attempts = 0;
+   		reconnectState.active = false;
+   		clearTimeout(connectTimeout);
+   		handleMessages(self);
 
-					state = { code: 'open', connection: ws, firstMessage: true };
-					reconnectState.attempts = 0;
-					reconnectState.active = false;
-					clearTimeout(connectTimeout);
-					handleMessages(self);
+   		or' };
+		
+   	});
 
-					if (config.authMode === 'handshake' && hasAuth(self)) {
-						const access_token = await self.getToken();
+   	ws.addEventListener('close', (evt: CloseEvent) => {
+   		debug('info', `Connection closed.`);
+   		eventHandlers['close'].forEach((handler) => handler.call(ws, evt));
+   		uid = generateUid();
+   		state = { code: 'closed' };
+   		reconnect(this);
+		
+   	});
 
-						if (!access_token) {
-							return reject(
-								'No token for authenticating the websocket. Make sure to provide one or call the login() function beforehand.',
-							);
-						}
-
-						ws.send(auth({ access_token }));
-						const confirm = await messageCallback(ws);
-
-						if (
-							!(
-								confirm &&
-								'type' in confirm &&
-								'status' in confirm &&
-								confirm['type'] === 'auth' &&
-								confirm['status'] === 'ok'
-							)
-						) {
-							return reject('Authentication failed while opening websocket connection');
-						} else {
-							debug('info', 'Authentication successful!');
-						}
-					}
-
-					eventHandlers['open'].forEach((handler) => handler.call(ws, evt));
-
-					resolved = true;
-					resolve(ws);
-				});
-
-				ws.addEventListener('error', (evt: Event) => {
-					debug('warn', `Connection errored.`);
-					eventHandlers['error'].forEach((handler) => handler.call(ws, evt));
-					ws.close();
-					state = { code: 'error' };
-					if (!resolved) reject(evt);
-				});
-
-				ws.addEventListener('close', (evt: CloseEvent) => {
-					debug('info', `Connection closed.`);
-					eventHandlers['close'].forEach((handler) => handler.call(ws, evt));
-					uid = generateUid();
-					state = { code: 'closed' };
-					reconnect(this);
-					if (!resolved) reject(evt);
-				});
-
-				return connectPromise;
-			},
+   	return connectPromise;
+   },
 			disconnect() {
 				wasManuallyDisconnected = true;
 
