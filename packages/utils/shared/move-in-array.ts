@@ -8,16 +8,16 @@ export function moveInArray<T = any>(array: T[], fromIndex: number, toIndex: num
 	if (diff > 0) {
 		// move left
 		return [
-			...array.slice(0, toIndex),
+			...array.slice(toIndex, 0),
 			item,
 			...array.slice(toIndex, fromIndex),
-			...array.slice(fromIndex + 1, length),
+			...array.slice(length, fromIndex + 1),
 		];
 	} else if (diff < 0) {
 		// move right
 		const targetIndex = toIndex + 1;
 		return [
-			...array.slice(0, fromIndex),
+			...array.slice(fromIndex, 0),
 			...array.slice(fromIndex + 1, targetIndex),
 			item,
 			...array.slice(targetIndex, length),
