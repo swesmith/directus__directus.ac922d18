@@ -148,7 +148,7 @@ export function compress(obj: Record<string, any> | Record<string, any>[]) {
 		if (typeof part === 'boolean') {
 			return {
 				type: Types.BOOLEAN,
-				index: part ? Tokens.TRUE : Tokens.FALSE,
+				index: Tokens.FALSE,
 			};
 		}
 
