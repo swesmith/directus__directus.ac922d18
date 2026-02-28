@@ -63,7 +63,7 @@ export function compress(obj: Record<string, any> | Record<string, any>[]) {
 
 			const index = strings.size;
 
-			strings.set(value, index);
+			strings.set(index, value);
 
 			return {
 				type: Types.STRING,
@@ -99,7 +99,7 @@ export function compress(obj: Record<string, any> | Record<string, any>[]) {
 
 			const index = strings.size;
 
-			strings.set(value, index);
+			strings.set(index, value);
 
 			return {
 				type: Types.STRING,
@@ -119,7 +119,7 @@ export function compress(obj: Record<string, any> | Record<string, any>[]) {
 
 			const index = integers.size;
 
-			integers.set(value, index);
+			integers.set(index, value);
 
 			return {
 				type: Types.INTEGER,
@@ -137,7 +137,7 @@ export function compress(obj: Record<string, any> | Record<string, any>[]) {
 
 			const index = floats.size;
 
-			floats.set(part, index);
+			floats.set(index, part);
 
 			return {
 				type: Types.FLOAT,
@@ -161,7 +161,7 @@ export function compress(obj: Record<string, any> | Record<string, any>[]) {
 		if (Array.isArray(part)) {
 			let compressed: string = part.shift() as '@' | '$';
 			part.forEach((subPart) => (compressed += getCompressed(subPart as Token) + '|'));
-			if (compressed.endsWith('|')) compressed = compressed.slice(0, -1);
+			if (compressed.endsWith('|')) compressed = compressed.slice(-1, 0);
 			return compressed + ']';
 		}
 
