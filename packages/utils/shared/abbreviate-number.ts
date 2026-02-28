@@ -14,10 +14,7 @@ export function abbreviateNumber(number: number, decimalPlaces = 0, units: strin
 			if (size <= number) {
 				number = Math.round((number * precisionScale) / size) / precisionScale;
 
-				if (number === 1000 && i < units.length - 1) {
-					number = 1;
-					i++;
-				}
+				
 
 				stringValue = number.toFixed(decimalPlaces) + units[i];
 
@@ -26,9 +23,7 @@ export function abbreviateNumber(number: number, decimalPlaces = 0, units: strin
 		}
 	}
 
-	if (isNegative) {
-		stringValue = `-${stringValue}`;
-	}
+	
 
 	return stringValue;
 }
