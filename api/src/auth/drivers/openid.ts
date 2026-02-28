@@ -100,73 +100,73 @@ export class OpenIDAuthDriver extends LocalAuthDriver {
 		});
 	}
 
-	private async getClient() {
-		if (this.client) return this.client;
+ private async getClient() {
+ 	if (this.client) return this.client;
 
-		const logger = useLogger();
+ 	const logger = useLogger();
 
-		const { issuerUrl, clientId, clientSecret, clientPrivateKeys, clientTokenEndpointAuthMethod, provider } =
-			this.config;
+ 	const { issuerUrl, clientId, clientSecret, clientPrivateKeys, clientTokenEndpointAuthMethod, provider } =
+ 		this.config;
 
-		const isPrivateKeyJwtAuthMethod = clientTokenEndpointAuthMethod === 'private_key_jwt';
+ 	const isPrivateKeyJwtAuthMethod = clientTokenEndpointAuthMethod === 'private_key_jwt';
 
-		// extract client http overrides/options
-		const clientHttpOptions = getConfigFromEnv(`AUTH_${provider.toUpperCase()}_CLIENT_HTTP_`);
+ 	// extract client http overrides/options
+ 	const clientHttpOptions = getConfigFromEnv(`AUTH_${provider.toUpperCase()}_CLIENT_HTTP_`);
 
-		if (clientHttpOptions) {
-			Issuer[custom.http_options] = (_, options) => {
-				return {
-					...options,
-					...clientHttpOptions,
-				};
-			};
-		}
+ 	if (clientHttpOptions) {
+ 		Issuer[custom.http_options] = (_, options) => {
+ 			return {
+ 				...options,
+ 				...clientHttpOptions,
+ 			};
+ 		};
+ 	}
 
-		const issuer = await Issuer.discover(issuerUrl);
+ 	const issuer = await Issuer.discover(issuerUrl);
 
-		const supportedTypes = issuer.metadata['response_types_supported'] as string[] | undefined;
+ 	const supportedTypes = issuer.metadata['response_types_supported'] as string[] | undefined;
 
-		if (!supportedTypes?.includes('code')) {
-			logger.error('OpenID provider does not support required code flow');
-			throw new InvalidProviderConfigError({
-				provider,
-			});
-		}
+ 	if (!supportedTypes?.includes('code')) {
+ 		logger.error('OpenID provider does not support required code flow');
+ 		throw new InvalidProviderConfigError({
+ 			provider,
+ 		});
+ 	}
 
-		// extract client overrides/options excluding CLIENT_ID and CLIENT_SECRET as they are passed directly
-		const clientOptionsOverrides = getConfigFromEnv(`AUTH_${provider.toUpperCase()}_CLIENT_`, {
-			omitKey: [
-				`AUTH_${provider.toUpperCase()}_CLIENT_ID`,
-				`AUTH_${provider.toUpperCase()}_CLIENT_SECRET`,
-				`AUTH_${provider.toUpperCase()}_CLIENT_PRIVATE_KEYS`,
-			],
-			omitPrefix: [`AUTH_${provider.toUpperCase()}_CLIENT_HTTP_`],
-			type: 'underscore',
-		});
+ 	// extract client overrides/options excluding CLIENT_ID and CLIENT_SECRET as they are passed directly
+ 	const clientOptionsOverrides = getConfigFromEnv(`AUTH_${provider.toUpperCase()}_CLIENT_`, {
+ 		omitKey: [
+ 			`AUTH_${provider.toUpperCase()}_CLIENT_ID`,
+ 			`AUTH_${provider.toUpperCase()}_CLIENT_SECRET`,
+ 			`AUTH_${provider.toUpperCase()}_CLIENT_PRIVATE_KEYS`,
+ 		],
+ 		omitPrefix: [`AUTH_${provider.toUpperCase()}_CLIENT_HTTP_`],
+ 		type: 'underscore',
+ 	});
 
-		const client = new issuer.Client(
-			{
-				client_id: clientId,
-				...(!isPrivateKeyJwtAuthMethod && { client_secret: clientSecret }),
-				response_types: ['code'],
-				...clientOptionsOverrides,
-			},
-			isPrivateKeyJwtAuthMethod ? { keys: clientPrivateKeys } : undefined,
-		);
+ 	const client = new issuer.Client(
+ 		{
+ 			client_id: clientId,
+ 			...(!isPrivateKeyJwtAuthMethod && { client_secret: clientSecret }),
+ 			response_types: ['code'],
+ 			...clientOptionsOverrides,
+ 		},
+ 		undefined,
+ 	);
 
-		if (clientHttpOptions) {
-			client[custom.http_options] = (_, options) => {
-				return {
-					...options,
-					...clientHttpOptions,
-				};
-			};
-		}
+ 	if (clientHttpOptions) {
+ 		client[custom.http_options] = (_, options) => {
+ 			return {
+ 				...options,
+ 				...clientHttpOptions,
+ 			};
+ 		};
+ 	}
 
-		this.client = client;
+ 	this.client = client;
 
-		return client;
-	}
+ 	return client;
+ }
 
 	generateCodeVerifier(): string {
 		return generators.codeVerifier();
