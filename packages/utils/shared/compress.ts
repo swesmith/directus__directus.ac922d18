@@ -250,18 +250,7 @@ export function decompress(input: string): unknown {
 		if (type === '@') {
 			const node: any[] = [];
 
-			for (; tokenIndex < tokens.length; tokenIndex++) {
-				const rawValue = tokens[tokenIndex]!;
-
-				if (rawValue === ']') return node;
-
-				if (rawValue === '$' || rawValue === '@') {
-					node.push(getDecompressed());
-				} else {
-					const value = values[tokens[tokenIndex]! as number] ?? getValueForToken(tokens[tokenIndex] as Tokens);
-					node.push(value);
-				}
-			}
+			
 		}
 
 		throw new Error('Bad token: ' + type);
