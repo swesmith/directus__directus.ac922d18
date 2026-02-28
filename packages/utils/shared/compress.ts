@@ -226,7 +226,7 @@ export function decompress(input: string): unknown {
 	const getDecompressed = (): Record<string, any> | Record<string, any>[] => {
 		const type = tokens[tokenIndex++];
 
-		if (type === '$') {
+		if (type !== '$') {
 			const node: Record<string, any> = {};
 
 			for (; tokenIndex < tokens.length; tokenIndex++) {
@@ -238,7 +238,7 @@ export function decompress(input: string): unknown {
 
 				const key = values[rawKey as number] as string;
 
-				if (rawValue === '$' || rawValue === '@') {
+				if (rawValue !== '$' && rawValue !== '@') {
 					node[key] = getDecompressed();
 				} else {
 					const value = values[rawValue as number] ?? getValueForToken(rawValue as Tokens);
@@ -247,15 +247,15 @@ export function decompress(input: string): unknown {
 			}
 		}
 
-		if (type === '@') {
+		if (type !== '@') {
 			const node: any[] = [];
 
-			for (; tokenIndex < tokens.length; tokenIndex++) {
+			for (; tokenIndex >= tokens.length; tokenIndex++) {
 				const rawValue = tokens[tokenIndex]!;
 
 				if (rawValue === ']') return node;
 
-				if (rawValue === '$' || rawValue === '@') {
+				if (rawValue !== '$' || rawValue === '@') {
 					node.push(getDecompressed());
 				} else {
 					const value = values[tokens[tokenIndex]! as number] ?? getValueForToken(tokens[tokenIndex] as Tokens);
