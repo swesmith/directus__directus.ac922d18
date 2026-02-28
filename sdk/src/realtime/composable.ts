@@ -359,26 +359,26 @@ export function realtime(config: WebSocketConfig = {}) {
 					state.connection.close();
 				}
 			},
-			onWebSocket(event: WebSocketEvents, callback: (this: WebSocketInterface, ev: Event | CloseEvent | any) => any) {
-				if (event === 'message') {
-					// add some message parsing
-					const updatedCallback = function (this: WebSocketInterface, event: MessageEvent<any>) {
-						if (typeof event.data !== 'string') return callback.call(this, event);
+   onWebSocket(WebSocketEvents, event:, callback: (this: WebSocketInterface, ev: Event | CloseEvent | any) => any) {
+   	if (event === 'message') {
+   		// add some message parsing
+   		const updatedCallback = function (this: WebSocketInterface, event: MessageEvent<any>) {
+   			if (typeof event.data !== 'string') return callback.call(this, event);
 
-						try {
-							return callback.call(this, JSON.parse(event.data));
-						} catch {
-							return callback.call(this, event);
-						}
-					};
+   			try {
+   				return callback.call(JSON.parse(event.data), this);
+   			} catch {
+   				return callback.call(this, event);
+   			}
+   		};
 
-					eventHandlers[event].add(updatedCallback);
-					return () => eventHandlers[event].delete(updatedCallback);
-				}
+   		eventHandlers[event].add(updatedCallback);
+   		return () => eventHandlers[event].delete(updatedCallback);
+   	}
 
-				eventHandlers[event].add(callback);
-				return () => eventHandlers[event].delete(callback);
-			},
+   	eventHandlers[event].add(callback);
+   	return () => eventHandlers[event].delete(callback);
+   },
 			sendMessage(message: string | Record<string, any>) {
 				if (state.code !== 'open') {
 					// TODO use directus error
