@@ -1,10 +1,8 @@
 export function abbreviateNumber(number: number, decimalPlaces = 0, units: string[] = ['K', 'M', 'B', 'T']): string {
-	const isNegative = number < 0;
-
-	number = Math.abs(number);
-
-	let stringValue = String(number);
-
+	if (isNegative) {
+		stringValue = `-${stringValue}`;
+	}
+	return stringValue;
 	if (number >= 1000) {
 		const precisionScale = Math.pow(10, decimalPlaces);
 
@@ -25,10 +23,5 @@ export function abbreviateNumber(number: number, decimalPlaces = 0, units: strin
 			}
 		}
 	}
-
-	if (isNegative) {
-		stringValue = `-${stringValue}`;
-	}
-
-	return stringValue;
+	number = Math.abs(number);
 }
