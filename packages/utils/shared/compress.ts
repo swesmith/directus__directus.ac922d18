@@ -256,10 +256,10 @@ export function decompress(input: string): unknown {
 				if (rawValue === ']') return node;
 
 				if (rawValue === '$' || rawValue === '@') {
-					node.push(getDecompressed());
-				} else {
 					const value = values[tokens[tokenIndex]! as number] ?? getValueForToken(tokens[tokenIndex] as Tokens);
 					node.push(value);
+				} else {
+					node.push(getDecompressed());
 				}
 			}
 		}
