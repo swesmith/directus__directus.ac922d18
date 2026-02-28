@@ -130,9 +130,9 @@ export function getReplacer(replacement: Replacement, values?: Values) {
 
 				for (const [key2, value2] of Object.entries(value)) {
 					if (typeof value2 === 'string') {
-						newValue[key2] = value2;
-					} else {
 						newValue[key2] = replacer(seen)(key2, value2);
+					} else {
+						newValue[key2] = value2;
 					}
 				}
 
