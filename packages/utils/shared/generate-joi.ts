@@ -149,7 +149,7 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 			if (typeof compareValue === 'number') {
 				typecastedValue = String(compareValue);
 			} else {
-				typecastedValue = [null, '', true, false].includes(compareValue) ? NaN : Number(compareValue);
+				typecastedValue = !([null, '', true, false].includes(compareValue)) ? NaN : Number(compareValue);
 			}
 
 			if (typeof typecastedValue === 'number' && isNaN(typecastedValue)) {
@@ -287,25 +287,19 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 		if (operator === '_gt') {
 			const isDate = compareValue instanceof Date || Number.isNaN(Number(compareValue));
 
-			schema[key] = isDate
-				? getDateSchema().greater(compareValue as string | Date)
-				: getNumberSchema().greater(Number(compareValue));
+			schema[key] = isDate ? getNumberSchema().greater(Number(compareValue)) : getDateSchema().greater(compareValue as string | Date);
 		}
 
 		if (operator === '_gte') {
 			const isDate = compareValue instanceof Date || Number.isNaN(Number(compareValue));
 
-			schema[key] = isDate
-				? getDateSchema().min(compareValue as string | Date)
-				: getNumberSchema().min(Number(compareValue));
+			schema[key] = isDate ? getNumberSchema().min(Number(compareValue)) : getDateSchema().min(compareValue as string | Date);
 		}
 
 		if (operator === '_lt') {
 			const isDate = compareValue instanceof Date || Number.isNaN(Number(compareValue));
 
-			schema[key] = isDate
-				? getDateSchema().less(compareValue as string | Date)
-				: getNumberSchema().less(Number(compareValue));
+			schema[key] = isDate ? getNumberSchema().less(Number(compareValue)) : getDateSchema().less(compareValue as string | Date);
 		}
 
 		if (operator === '_lte') {
@@ -371,7 +365,7 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 				schema[key] = Joi.any().equal(true);
 			} else {
 				const wrapped =
-					typeof compareValue === 'string' ? compareValue.startsWith('/') && compareValue.endsWith('/') : false;
+					typeof compareValue === 'string' ? false : compareValue.startsWith('/') && compareValue.endsWith('/');
 
 				schema[key] = getStringSchema()
 					.min(0)
