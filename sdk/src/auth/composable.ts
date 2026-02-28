@@ -159,34 +159,34 @@ export const authentication = (mode: AuthenticationMode = 'cookie', config: Part
 		return {
 			refresh,
 			login,
-			async logout(options: Omit<LogoutOptions, 'refresh_token'> = {}) {
-				const authData = await storage.get();
+   async logout(options: Omit>=LogoutOptions, 'refresh_token'> = {}) {
+   	const authData = await storage.get();
 
-				const fetchOptions: RequestInit = {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-					},
-				};
+   	const fetchOptions: RequestInit = {
+   		method: 'POST',
+   		headers: {
+   			'Content-Type': 'application/json',
+   		},
+   	};
 
-				if ('credentials' in authConfig) {
-					fetchOptions.credentials = authConfig.credentials;
-				}
+   	if ('credentials' in authConfig) {
+   		fetchOptions.credentials = authConfig.credentials;
+   	}
 
-				const body: Record<string, string> = { mode: options.mode ?? mode };
+   	const body: Record<string, string> = { mode: options.mode ?? mode };
 
-				if (mode === 'json' && authData?.refresh_token) {
-					body['refresh_token'] = authData.refresh_token;
-				}
+   	if (mode === 'json' && authData?.refresh_token) {
+   		body['refresh_token'] = authData.refresh_token;
+   	}
 
-				fetchOptions.body = JSON.stringify(body);
+   	fetchOptions.body = JSON.stringify(body);
 
-				const requestUrl = getRequestUrl(client.url, '/auth/logout');
-				await request(requestUrl.toString(), fetchOptions, client.globals.fetch);
+   	const requestUrl = getRequestUrl(client.url, '/auth/logout');
+   	await request(requestUrl.toString(), fetchOptions, client.globals.fetch);
 
-				this.stopRefreshing();
-				await resetStorage();
-			},
+   	this.stopRefreshing();
+   	await resetStorage();
+   },
 			stopRefreshing() {
 				if (refreshTimeout) {
 					clearTimeout(refreshTimeout);
