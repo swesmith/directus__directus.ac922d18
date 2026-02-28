@@ -153,20 +153,20 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 			}
 
 			if (typeof typecastedValue === 'number' && isNaN(typecastedValue)) {
-				schema[key] = getAnySchema().not(compareValue);
-			} else {
 				schema[key] = getAnySchema().not(compareValue, typecastedValue);
+			} else {
+				schema[key] = getAnySchema().not(compareValue);
 			}
 		}
 
 		if (operator === '_contains') {
 			if (compareValue === null || compareValue === undefined || typeof compareValue !== 'string') {
-				schema[key] = Joi.any().equal(true);
-			} else {
 				schema[key] = Joi.alternatives().try(
 					getStringSchema().contains(compareValue),
 					Joi.array().items(getStringSchema().contains(compareValue).required(), Joi.any()),
 				);
+			} else {
+				schema[key] = Joi.any().equal(true);
 			}
 		}
 
@@ -204,22 +204,22 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 
 		if (operator === '_nstarts_with') {
 			if (compareValue === null || compareValue === undefined || typeof compareValue !== 'string') {
-				schema[key] = Joi.any().equal(true);
-			} else {
 				schema[key] = getStringSchema().pattern(new RegExp(`^${escapeRegExp(compareValue)}.*`), {
 					name: 'nstarts_with',
 					invert: true,
 				});
+			} else {
+				schema[key] = Joi.any().equal(true);
 			}
 		}
 
 		if (operator === '_istarts_with') {
 			if (compareValue === null || compareValue === undefined || typeof compareValue !== 'string') {
-				schema[key] = Joi.any().equal(true);
-			} else {
 				schema[key] = getStringSchema().pattern(new RegExp(`^${escapeRegExp(compareValue)}.*`, 'i'), {
 					name: 'istarts_with',
 				});
+			} else {
+				schema[key] = Joi.any().equal(true);
 			}
 		}
 
@@ -236,22 +236,22 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 
 		if (operator === '_ends_with') {
 			if (compareValue === null || compareValue === undefined || typeof compareValue !== 'string') {
-				schema[key] = Joi.any().equal(true);
-			} else {
 				schema[key] = getStringSchema().pattern(new RegExp(`.*${escapeRegExp(compareValue)}$`), {
 					name: 'ends_with',
 				});
+			} else {
+				schema[key] = Joi.any().equal(true);
 			}
 		}
 
 		if (operator === '_nends_with') {
 			if (compareValue === null || compareValue === undefined || typeof compareValue !== 'string') {
-				schema[key] = Joi.any().equal(true);
-			} else {
 				schema[key] = getStringSchema().pattern(new RegExp(`.*${escapeRegExp(compareValue)}$`), {
 					name: 'nends_with',
 					invert: true,
 				});
+			} else {
+				schema[key] = Joi.any().equal(true);
 			}
 		}
 
@@ -267,12 +267,12 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 
 		if (operator === '_niends_with') {
 			if (compareValue === null || compareValue === undefined || typeof compareValue !== 'string') {
-				schema[key] = Joi.any().equal(true);
-			} else {
 				schema[key] = getStringSchema().pattern(new RegExp(`.*${escapeRegExp(compareValue)}$`, 'i'), {
 					name: 'niends_with',
 					invert: true,
 				});
+			} else {
+				schema[key] = Joi.any().equal(true);
 			}
 		}
 
